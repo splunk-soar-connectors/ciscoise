@@ -18,7 +18,6 @@ import uuid
 from copy import deepcopy
 from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
 
-
 DEFAULT_MAX_PAGES = 1000
 DEFAULT_MAX_TOTAL_RESULTS = 10_000
 MAX_ERS_ACCUMULATED_BYTES = 20 * 1024 * 1024

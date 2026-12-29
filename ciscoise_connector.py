@@ -295,7 +295,7 @@ class CiscoISEConnector(BaseConnector):
     def _map_resource_type(self, resource_type, action_result, *args):
         try:
             return MAP_RESOURCE[resource_type][0]
-        except Exception as ex:
+        except Exception:
             return action_result.set_status(phantom.APP_ERROR, "Invalid resource type")
 
     def _list_sessions(self, param):
@@ -708,7 +708,7 @@ class CiscoISEConnector(BaseConnector):
         resource = MAP_RESOURCE[param["resource"]][0]
         try:
             resource_json = json.loads(param["resource_json"])
-        except Exception as ex:
+        except Exception:
             return action_result.set_status(phantom.APP_ERROR, "Error parsing json")
 
         endpoint = f"{ERS_RESOURCE_REST.format(resource=resource)}"
