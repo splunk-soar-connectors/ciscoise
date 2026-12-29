@@ -34,19 +34,27 @@ ERS_ENDPOINT_ANC_CLEAR = ERS_ENDPOINT_ANC + "/clear"
 ERS_POLICIES = ":9060/ers/config/ancpolicy"
 
 # Error/Success
-CISCOISE_ERROR_TEST_CONNECTIVITY_FAILED_PRIMARY_DEVICE = "Test connectivity failed for primary device"
-CISCOISE_ERROR_TEST_CONNECTIVITY_FAILED_HA_DEVICE = "Test connectivity failed for high availability device"
+CISCOISE_ERROR_TEST_CONNECTIVITY_FAILED_PRIMARY_DEVICE = (
+    "Test connectivity failed for primary device"
+)
+CISCOISE_ERROR_TEST_CONNECTIVITY_FAILED_HA_DEVICE = (
+    "Test connectivity failed for high availability device"
+)
 CISCOISE_TEST_CONNECTIVITY_FAILED_ERROR_CODE = "Test connectivity failed with status code: '{code}'"
 CISCOISE_SUCC_TEST_CONNECTIVITY_PASSED_1 = "Test connectivity passed for primary device"
 CISCOISE_SUCC_TEST_CONNECTIVITY_PASSED_2 = "Test connectivity passed for second device"
 CISCOISE_ERROR_REST_API = "REST Api error"
-CISCOISE_REST_API_ERROR_CODE = "REST Api error with status code: {code}, Message from server: {message}"
+CISCOISE_REST_API_ERROR_CODE = (
+    "REST Api error with status code: {code}, Message from server: {message}"
+)
 CISCOISE_ERROR_UNABLE_TO_PARSE_REPLY = "Parsing error, Unable to convert xml reply to json"
 CISCOISE_SUCC_SESSION_TERMINATED = "Session terminated"
 CISCOISE_ERROR_PARSE_REPLY = "Error parsing reply"
 CISCOISE_ERROR_TERMINATE_SESSION = "Session termination failed. Session possibly not found"
 CISCOISE_ERROR_LOGOFF_SYSTEM = "System Logoff failed"
-CISCOISE_ERROR_MAC_AND_IP_NOT_SPECIFIED = "Please specify a valid mac or ip address to execute action"
+CISCOISE_ERROR_MAC_AND_IP_NOT_SPECIFIED = (
+    "Please specify a valid mac or ip address to execute action"
+)
 CISCOISE_ERROR_ACTION_FAILED = "Action failed with error code: {error_code}"
 CISCOISE_SUCC_LIST_ENDPOINTS = "{0} Endpoints found"
 CISCOISE_SUCC_GET_ENDPOINT = "Endpoint found"
@@ -57,9 +65,21 @@ CISCOISE_ERS_CRED_MISSING = "ERS credentials in asset configuration are required
 DEFAULT_MAX_RESULTS = 100
 
 # Json reply schema
-IS_MAC_QUARAN_RESP_SCHEMA = {"EPS_RESULT": {"type": "dict", "schema": {"status": {"type": "string"}, "userData": {"type": "string"}}}}
-MAC_SESSION_RESP_SCHEMA = {"sessionParameters": {"type": "dict", "schema": {"acs_server": {"type": "string"}}}}
-ERS_UPDATE_ENDPOINT_SCHEMA = {"updatedField": {"type": "dict", "schema": {"newValue": {"type": "string"}, "oldValue": {"type": "string"}}}}
+IS_MAC_QUARAN_RESP_SCHEMA = {
+    "EPS_RESULT": {
+        "type": "dict",
+        "schema": {"status": {"type": "string"}, "userData": {"type": "string"}},
+    }
+}
+MAC_SESSION_RESP_SCHEMA = {
+    "sessionParameters": {"type": "dict", "schema": {"acs_server": {"type": "string"}}}
+}
+ERS_UPDATE_ENDPOINT_SCHEMA = {
+    "updatedField": {
+        "type": "dict",
+        "schema": {"newValue": {"type": "string"}, "oldValue": {"type": "string"}},
+    }
+}
 
 MAP_RESOURCE = {
     "Endpoints": ["endpoint", "ERSEndPoint"],

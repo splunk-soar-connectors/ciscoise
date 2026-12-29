@@ -54,7 +54,9 @@ def validate_next_page_href(href: object, allowed_base_urls: list[str]) -> str:
             continue
         allowed_origins.add((parsed_base.scheme.casefold(), parsed_base.hostname.casefold(), 9060))
         if not join_base:
-            host = f"[{parsed_base.hostname}]" if ":" in parsed_base.hostname else parsed_base.hostname
+            host = (
+                f"[{parsed_base.hostname}]" if ":" in parsed_base.hostname else parsed_base.hostname
+            )
             join_base = f"{parsed_base.scheme}://{host}:9060/"
 
     if not join_base:
@@ -72,7 +74,9 @@ def validate_next_page_href(href: object, allowed_base_urls: list[str]) -> str:
         raise ValueError("Cisco ISE returned an invalid nextPage URL")
 
     decoded_segments = unquote(parsed.path).split("/")
-    if not parsed.path.startswith("/ers/config/") or any(segment in {".", ".."} for segment in decoded_segments):
+    if not parsed.path.startswith("/ers/config/") or any(
+        segment in {".", ".."} for segment in decoded_segments
+    ):
         raise ValueError("Cisco ISE nextPage URL is outside the ERS configuration API")
 
     relative_target = urlunsplit(("", "", parsed.path, parsed.query, ""))
@@ -91,7 +95,9 @@ def read_bounded_response(response: object, max_bytes: int, response_kind: str) 
     if content_length:
         try:
             if int(content_length) > max_bytes:
-                raise ValueError(f"Cisco ISE {response_kind} response exceeds the {max_bytes}-byte limit")
+                raise ValueError(
+                    f"Cisco ISE {response_kind} response exceeds the {max_bytes}-byte limit"
+                )
         except ValueError as exc:
             if "exceeds" in str(exc):
                 raise
@@ -105,7 +111,9 @@ def read_bounded_response(response: object, max_bytes: int, response_kind: str) 
             chunk = chunk.encode(getattr(response, "encoding", None) or "utf-8")
         total += len(chunk)
         if total > max_bytes:
-            raise ValueError(f"Cisco ISE {response_kind} response exceeds the {max_bytes}-byte limit")
+            raise ValueError(
+                f"Cisco ISE {response_kind} response exceeds the {max_bytes}-byte limit"
+            )
         chunks.append(chunk)
 
     encoding = getattr(response, "encoding", None) or "utf-8"
@@ -135,7 +143,9 @@ def build_ers_update(
     custom_attribute: tuple[str, object] | None = None,
 ) -> dict[str, dict[str, object]]:
     """Merge requested changes into a full ERS object for replace-style PUT APIs."""
-    if not isinstance(current_response, dict) or not isinstance(current_response.get(resource_key), dict):
+    if not isinstance(current_response, dict) or not isinstance(
+        current_response.get(resource_key), dict
+    ):
         raise ValueError(f"Cisco ISE response is missing the {resource_key} resource")
 
     resource = deepcopy(current_response[resource_key])
