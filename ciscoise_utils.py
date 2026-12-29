@@ -106,14 +106,17 @@ def read_bounded_response(response: object, max_bytes: int, response_kind: str) 
     for chunk in response.iter_content(chunk_size=64 * 1024, decode_unicode=False):
         if not chunk:
             continue
-        if isinstance(chunk, str):
-            chunk = chunk.encode(getattr(response, "encoding", None) or "utf-8")
-        total += len(chunk)
+        chunk_bytes = (
+            chunk.encode(getattr(response, "encoding", None) or "utf-8")
+            if isinstance(chunk, str)
+            else chunk
+        )
+        total += len(chunk_bytes)
         if total > max_bytes:
             raise ValueError(
                 f"Cisco ISE {response_kind} response exceeds the {max_bytes}-byte limit"
             )
-        chunks.append(chunk)
+        chunks.append(chunk_bytes)
 
     encoding = getattr(response, "encoding", None) or "utf-8"
     return b"".join(chunks).decode(encoding, errors="replace")
