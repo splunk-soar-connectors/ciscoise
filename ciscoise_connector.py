@@ -27,7 +27,7 @@ from phantom.base_connector import BaseConnector
 from requests.auth import HTTPBasicAuth
 
 # THIS Connector imports
-from ciscoise_consts import *
+import ciscoise_consts as consts
 from ciscoise_utils import (
     DEFAULT_MAX_TOTAL_RESULTS,
     MAX_ERS_ACCUMULATED_BYTES,
@@ -103,13 +103,13 @@ class CiscoISEConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, CISCOISE_ERROR_INVALID_PARAM.format(key)
+                        phantom.APP_ERROR, consts.CISCOISE_ERROR_INVALID_PARAM.format(key)
                     ), None
                 parameter = int(parameter)
 
             except Exception:
                 return action_result.set_status(
-                    phantom.APP_ERROR, CISCOISE_ERROR_INVALID_PARAM.format(key)
+                    phantom.APP_ERROR, consts.CISCOISE_ERROR_INVALID_PARAM.format(key)
                 ), None
 
             if parameter < 0:
@@ -154,7 +154,9 @@ class CiscoISEConnector(BaseConnector):
     ):  # pylint: disable=E0202
         auth_method = self._ers_auth or self._auth
         if not auth_method:
-            return action_result.set_status(phantom.APP_ERROR, CISCOISE_ERS_CRED_MISSING), None
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.CISCOISE_ERS_CRED_MISSING
+            ), None
         url = f"{self._base_url}{endpoint}"
         if try_ha_device:
             url = f"{self._ha_device_url}{endpoint}"
@@ -169,7 +171,9 @@ class CiscoISEConnector(BaseConnector):
             request_func = getattr(requests, method)
         except AttributeError as e:
             self.debug_print(f"Exception occurred: {e}")
-            return action_result.set_status(phantom.APP_ERROR, CISCOISE_ERROR_REST_API, e), ret_data
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.CISCOISE_ERROR_REST_API, e
+            ), ret_data
         try:
             headers = {"Content-Type": "application/json", "ACCEPT": "application/json"}
             resp = request_func(
@@ -185,13 +189,17 @@ class CiscoISEConnector(BaseConnector):
 
         except Exception as e:
             self.debug_print(f"Exception occurred: {e}")
-            return action_result.set_status(phantom.APP_ERROR, CISCOISE_ERROR_REST_API, e), ret_data
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.CISCOISE_ERROR_REST_API, e
+            ), ret_data
 
         try:
             response_text = read_bounded_ers_response(resp)
         except Exception as e:
             self.debug_print(f"Exception occurred: {e}")
-            return action_result.set_status(phantom.APP_ERROR, CISCOISE_ERROR_REST_API, e), ret_data
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.CISCOISE_ERROR_REST_API, e
+            ), ret_data
 
         if not (200 <= resp.status_code < 399):
             error_message = response_text[:4096]
@@ -202,7 +210,7 @@ class CiscoISEConnector(BaseConnector):
             return (
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    CISCOISE_REST_API_ERROR_CODE,
+                    consts.CISCOISE_REST_API_ERROR_CODE,
                     code=resp.status_code,
                     message=error_message,
                 ),
@@ -222,7 +230,7 @@ class CiscoISEConnector(BaseConnector):
         except Exception as e:
             self.debug_print(f"Exception occurred: {e}")
             return action_result.set_status(
-                phantom.APP_ERROR, CISCOISE_ERROR_UNABLE_TO_PARSE_REPLY, e
+                phantom.APP_ERROR, consts.CISCOISE_ERROR_UNABLE_TO_PARSE_REPLY, e
             ), None
 
         return phantom.APP_SUCCESS, ret_data
@@ -250,21 +258,23 @@ class CiscoISEConnector(BaseConnector):
             resp = requests.get(url, verify=verify, auth=self._auth, stream=True, timeout=(10, 60))
         except Exception as e:
             self.debug_print(f"Exception occurred: {e}")
-            return action_result.set_status(phantom.APP_ERROR, CISCOISE_ERROR_REST_API, e), ret_data
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.CISCOISE_ERROR_REST_API, e
+            ), ret_data
 
         try:
             xml = read_bounded_xml_response(resp)
         except Exception as e:
             self.debug_print(f"Exception occurred: {e}")
             return action_result.set_status(
-                phantom.APP_ERROR, CISCOISE_ERROR_UNABLE_TO_PARSE_REPLY, e
+                phantom.APP_ERROR, consts.CISCOISE_ERROR_UNABLE_TO_PARSE_REPLY, e
             ), ret_data
 
         if resp.status_code != 200:
             return (
                 action_result.set_status(
                     phantom.APP_ERROR,
-                    CISCOISE_REST_API_ERROR_CODE,
+                    consts.CISCOISE_REST_API_ERROR_CODE,
                     code=resp.status_code,
                     message=xml[:4096],
                 ),
@@ -278,7 +288,7 @@ class CiscoISEConnector(BaseConnector):
         except Exception as e:
             self.debug_print(f"Exception occurred: {e}")
             return action_result.set_status(
-                phantom.APP_ERROR, CISCOISE_ERROR_UNABLE_TO_PARSE_REPLY, e
+                phantom.APP_ERROR, consts.CISCOISE_ERROR_UNABLE_TO_PARSE_REPLY, e
             ), ret_data
 
         ret_data = response_dict
@@ -286,7 +296,9 @@ class CiscoISEConnector(BaseConnector):
         if schema is not None:
             v = Validator(schema, allow_unknown=allow_unknown)
             if v.validate(ret_data) is False:
-                action_result.set_status(phantom.APP_ERROR, CISCOISE_ERROR_UNABLE_TO_PARSE_REPLY)
+                action_result.set_status(
+                    phantom.APP_ERROR, consts.CISCOISE_ERROR_UNABLE_TO_PARSE_REPLY
+                )
                 action_result.append_to_message(v.errors)
                 return action_result.get_status(), ret_data
 
@@ -294,16 +306,16 @@ class CiscoISEConnector(BaseConnector):
 
     def _map_resource_type(self, resource_type, action_result, *args):
         try:
-            return MAP_RESOURCE[resource_type][0]
+            return consts.MAP_RESOURCE[resource_type][0]
         except Exception:
             return action_result.set_status(phantom.APP_ERROR, "Invalid resource type")
 
     def _list_sessions(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        summary = action_result.update_summary({CISCOISE_JSON_TOTAL_SESSIONS: 0})
+        summary = action_result.update_summary({consts.CISCOISE_JSON_TOTAL_SESSIONS: 0})
 
-        ret_val, ret_data = self._call_rest_api(ACTIVE_LIST_REST, action_result)
+        ret_val, ret_data = self._call_rest_api(consts.ACTIVE_LIST_REST, action_result)
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -330,11 +342,11 @@ class CiscoISEConnector(BaseConnector):
 
             # Get the quarantined state of the mac address
             is_quarantined_rest = "{}/{}".format(
-                IS_MAC_QUARANTINED_REST, session["calling_station_id"]
+                consts.IS_MAC_QUARANTINED_REST, session["calling_station_id"]
             )
 
             ret_val, ret_data = self._call_rest_api(
-                is_quarantined_rest, action_result, IS_MAC_QUARAN_RESP_SCHEMA
+                is_quarantined_rest, action_result, consts.IS_MAC_QUARAN_RESP_SCHEMA
             )
 
             if phantom.is_fail(ret_val):
@@ -346,18 +358,18 @@ class CiscoISEConnector(BaseConnector):
                 "Yes" if ret_data["EPS_RESULT"]["userData"] == "true" else "No"
             )
 
-        summary.update({CISCOISE_JSON_TOTAL_SESSIONS: len(active_sessions)})
+        summary.update({consts.CISCOISE_JSON_TOTAL_SESSIONS: len(active_sessions)})
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _list_endpoints(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        endpoint = ERS_ENDPOINT_REST
+        endpoint = consts.ERS_ENDPOINT_REST
 
         mac_filter = param.get("mac_address")
         if mac_filter is not None:
-            endpoint = ERS_ENDPOINT_REST + "?filter=mac.EQ." + mac_filter
+            endpoint = consts.ERS_ENDPOINT_REST + "?filter=mac.EQ." + mac_filter
 
         ret_val, ret_data = self._call_ers_api(endpoint, action_result)
 
@@ -371,14 +383,14 @@ class CiscoISEConnector(BaseConnector):
         action_result.add_data(ret_data)
 
         return action_result.set_status(
-            phantom.APP_SUCCESS, CISCOISE_SUCC_LIST_ENDPOINTS.format(total)
+            phantom.APP_SUCCESS, consts.CISCOISE_SUCC_LIST_ENDPOINTS.format(total)
         )
 
     def _get_endpoint(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         try:
-            endpoint = ERS_ENDPOINT_REST + "/" + encode_ers_resource_id(param["endpoint_id"])
+            endpoint = consts.ERS_ENDPOINT_REST + "/" + encode_ers_resource_id(param["endpoint_id"])
         except ValueError as exc:
             return action_result.set_status(phantom.APP_ERROR, str(exc))
 
@@ -389,13 +401,13 @@ class CiscoISEConnector(BaseConnector):
 
         action_result.add_data(ret_data)
 
-        return action_result.set_status(phantom.APP_SUCCESS, CISCOISE_SUCC_GET_ENDPOINT)
+        return action_result.set_status(phantom.APP_SUCCESS, consts.CISCOISE_SUCC_GET_ENDPOINT)
 
     def _update_endpoint(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         try:
-            endpoint = ERS_ENDPOINT_REST + "/" + encode_ers_resource_id(param["endpoint_id"])
+            endpoint = consts.ERS_ENDPOINT_REST + "/" + encode_ers_resource_id(param["endpoint_id"])
         except ValueError as exc:
             return action_result.set_status(phantom.APP_ERROR, str(exc))
         attribute = param.get("attribute", None)
@@ -448,11 +460,11 @@ class CiscoISEConnector(BaseConnector):
     def _logoff_system(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        server = param[CISCOISE_JSON_SERVER]
-        mac_address = param[CISCOISE_JSON_MACADDR]
+        server = param[consts.CISCOISE_JSON_SERVER]
+        mac_address = param[consts.CISCOISE_JSON_MACADDR]
         port = 2  # 0 is default, 1 is bounce, 2 is shutdown
 
-        endpoint = f"{REAUTH_MAC_REST}/{server}/{mac_address}/{port}"
+        endpoint = f"{consts.REAUTH_MAC_REST}/{server}/{mac_address}/{port}"
 
         ret_val, ret_data = self._call_rest_api(endpoint, action_result)
 
@@ -464,15 +476,15 @@ class CiscoISEConnector(BaseConnector):
         remote_coa = ret_data.get("remoteCoA")
 
         if remote_coa is None:
-            return action_result.set_status(phantom.APP_ERROR, CISCOISE_ERROR_PARSE_REPLY)
+            return action_result.set_status(phantom.APP_ERROR, consts.CISCOISE_ERROR_PARSE_REPLY)
 
         result = remote_coa.get("results")
 
         if result is None:
-            return action_result.set_status(phantom.APP_ERROR, CISCOISE_ERROR_PARSE_REPLY)
+            return action_result.set_status(phantom.APP_ERROR, consts.CISCOISE_ERROR_PARSE_REPLY)
 
         if result == "false":
-            return action_result.set_status(phantom.APP_ERROR, CISCOISE_ERROR_LOGOFF_SYSTEM)
+            return action_result.set_status(phantom.APP_ERROR, consts.CISCOISE_ERROR_LOGOFF_SYSTEM)
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -483,9 +495,11 @@ class CiscoISEConnector(BaseConnector):
         port = 2  # 0 is default, 1 is bounce, 2 is shutdown
 
         # First try to find the server that we should use
-        endpoint = f"{MAC_SESSION_DETAILS_REST}/{mac_address}"
+        endpoint = f"{consts.MAC_SESSION_DETAILS_REST}/{mac_address}"
 
-        ret_val, ret_data = self._call_rest_api(endpoint, action_result, MAC_SESSION_RESP_SCHEMA)
+        ret_val, ret_data = self._call_rest_api(
+            endpoint, action_result, consts.MAC_SESSION_RESP_SCHEMA
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -493,7 +507,7 @@ class CiscoISEConnector(BaseConnector):
         acs_server = ret_data["sessionParameters"]["acs_server"]
 
         # now terminate the session
-        endpoint = f"{DISCONNECT_MAC_REST}/{acs_server}/{mac_address}/{port}"
+        endpoint = f"{consts.DISCONNECT_MAC_REST}/{acs_server}/{mac_address}/{port}"
 
         ret_val, ret_data = self._call_rest_api(endpoint, action_result)
 
@@ -503,17 +517,21 @@ class CiscoISEConnector(BaseConnector):
         remote_coa = ret_data.get("remoteCoA")
 
         if remote_coa is None:
-            return action_result.set_status(phantom.APP_ERROR, CISCOISE_ERROR_PARSE_REPLY)
+            return action_result.set_status(phantom.APP_ERROR, consts.CISCOISE_ERROR_PARSE_REPLY)
 
         result = remote_coa.get("results")
 
         if result is None:
-            return action_result.set_status(phantom.APP_ERROR, CISCOISE_ERROR_PARSE_REPLY)
+            return action_result.set_status(phantom.APP_ERROR, consts.CISCOISE_ERROR_PARSE_REPLY)
 
         if result == "false":
-            return action_result.set_status(phantom.APP_ERROR, CISCOISE_ERROR_TERMINATE_SESSION)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.CISCOISE_ERROR_TERMINATE_SESSION
+            )
 
-        return action_result.set_status(phantom.APP_SUCCESS, CISCOISE_SUCC_SESSION_TERMINATED)
+        return action_result.set_status(
+            phantom.APP_SUCCESS, consts.CISCOISE_SUCC_SESSION_TERMINATED
+        )
 
     def _paginator(self, endpoint, action_result, limit=None):
         items_list = list()
@@ -528,9 +546,9 @@ class CiscoISEConnector(BaseConnector):
             )
             return None
         if limit:
-            params["size"] = min(DEFAULT_MAX_RESULTS, limit)
+            params["size"] = min(consts.DEFAULT_MAX_RESULTS, limit)
         else:
-            params["size"] = DEFAULT_MAX_RESULTS
+            params["size"] = consts.DEFAULT_MAX_RESULTS
 
         while True:
             ret_val, items = self._call_ers_api(endpoint, action_result, params=params)
@@ -622,7 +640,7 @@ class CiscoISEConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        endpoint = ERS_RESOURCE_REST.format(resource=resource)
+        endpoint = consts.ERS_RESOURCE_REST.format(resource=resource)
 
         resources = self._paginator(endpoint, action_result, limit=max_result)
 
@@ -640,7 +658,7 @@ class CiscoISEConnector(BaseConnector):
     def _get_resources(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        resource = MAP_RESOURCE[param["resource"]][0]
+        resource = consts.MAP_RESOURCE[param["resource"]][0]
         resource_id = param.get("resource_id")
         key = param.get("key")
         value = param.get("value")
@@ -654,7 +672,7 @@ class CiscoISEConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, "Please enter value for the key")
         if not resource_id and (key and value):
             resource_filter = f"filter={key}.EQ.{value}"
-            endpoint = f"{ERS_RESOURCE_REST.format(resource=resource)}?{resource_filter}"
+            endpoint = f"{consts.ERS_RESOURCE_REST.format(resource=resource)}?{resource_filter}"
 
             resources = self._paginator(endpoint, action_result)
 
@@ -670,7 +688,7 @@ class CiscoISEConnector(BaseConnector):
             return action_result.set_status(phantom.APP_SUCCESS)
 
         try:
-            endpoint = f"{ERS_RESOURCE_REST.format(resource=resource)}/{encode_ers_resource_id(resource_id)}"
+            endpoint = f"{consts.ERS_RESOURCE_REST.format(resource=resource)}/{encode_ers_resource_id(resource_id)}"
         except ValueError as exc:
             return action_result.set_status(phantom.APP_ERROR, str(exc))
 
@@ -681,18 +699,18 @@ class CiscoISEConnector(BaseConnector):
         summary = action_result.update_summary({})
         summary["resource_id"] = resource_id
 
-        action_result.add_data(resp.get(MAP_RESOURCE[param["resource"]][1]))
+        action_result.add_data(resp.get(consts.MAP_RESOURCE[param["resource"]][1]))
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _delete_resource(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        resource = MAP_RESOURCE[param["resource"]][0]
+        resource = consts.MAP_RESOURCE[param["resource"]][0]
         resource_id = param["resource_id"]
 
         try:
-            endpoint = f"{ERS_RESOURCE_REST.format(resource=resource)}/{encode_ers_resource_id(resource_id)}"
+            endpoint = f"{consts.ERS_RESOURCE_REST.format(resource=resource)}/{encode_ers_resource_id(resource_id)}"
         except ValueError as exc:
             return action_result.set_status(phantom.APP_ERROR, str(exc))
 
@@ -705,13 +723,13 @@ class CiscoISEConnector(BaseConnector):
     def _create_resource(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        resource = MAP_RESOURCE[param["resource"]][0]
+        resource = consts.MAP_RESOURCE[param["resource"]][0]
         try:
             resource_json = json.loads(param["resource_json"])
         except Exception:
             return action_result.set_status(phantom.APP_ERROR, "Error parsing json")
 
-        endpoint = f"{ERS_RESOURCE_REST.format(resource=resource)}"
+        endpoint = f"{consts.ERS_RESOURCE_REST.format(resource=resource)}"
 
         ret_val, resp = self._call_ers_api(
             endpoint, action_result, data=resource_json, method="post"
@@ -724,14 +742,14 @@ class CiscoISEConnector(BaseConnector):
     def _update_resource(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        resource = MAP_RESOURCE[param["resource"]][0]
-        resource_key = MAP_RESOURCE[param["resource"]][1]
+        resource = consts.MAP_RESOURCE[param["resource"]][0]
+        resource_key = consts.MAP_RESOURCE[param["resource"]][1]
         resource_id = param["resource_id"]
         key = param["key"]
         value = param["value"]
 
         try:
-            endpoint = f"{ERS_RESOURCE_REST.format(resource=resource)}/{encode_ers_resource_id(resource_id)}"
+            endpoint = f"{consts.ERS_RESOURCE_REST.format(resource=resource)}/{encode_ers_resource_id(resource_id)}"
         except ValueError as exc:
             return action_result.set_status(phantom.APP_ERROR, str(exc))
 
@@ -773,14 +791,14 @@ class CiscoISEConnector(BaseConnector):
         else:
             return (
                 action_result.set_status(
-                    phantom.APP_ERROR, CISCOISE_ERROR_MAC_AND_IP_NOT_SPECIFIED
+                    phantom.APP_ERROR, consts.CISCOISE_ERROR_MAC_AND_IP_NOT_SPECIFIED
                 ),
                 ret_data,
             )
 
-        endpoint = ERS_ENDPOINT_ANC_APPLY
+        endpoint = consts.ERS_ENDPOINT_ANC_APPLY
         if change_type == "clear":
-            endpoint = ERS_ENDPOINT_ANC_CLEAR
+            endpoint = consts.ERS_ENDPOINT_ANC_CLEAR
 
         ret_val, ret_data = self._call_ers_api(endpoint, action_result, data=payload, method="put")
 
@@ -812,7 +830,7 @@ class CiscoISEConnector(BaseConnector):
     def _list_policies(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        endpoint = ERS_POLICIES
+        endpoint = consts.ERS_POLICIES
 
         ret_val, ret_data = self._call_ers_api(endpoint, action_result)
 
@@ -823,7 +841,7 @@ class CiscoISEConnector(BaseConnector):
         policies = ret_data["SearchResult"]["resources"]
 
         for policy in policies:
-            endpoint = f"{ERS_POLICIES}/{policy['id']}"
+            endpoint = f"{consts.ERS_POLICIES}/{policy['id']}"
 
             ret_val, ret_data = self._call_ers_api(endpoint, action_result)
             if phantom.is_fail(ret_val):
@@ -840,7 +858,7 @@ class CiscoISEConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         try:
-            endpoint = f"{ERS_POLICIES}/{encode_ers_resource_id(param['policy_name'])}"
+            endpoint = f"{consts.ERS_POLICIES}/{encode_ers_resource_id(param['policy_name'])}"
         except ValueError as exc:
             return action_result.set_status(phantom.APP_ERROR, str(exc))
 
@@ -856,7 +874,7 @@ class CiscoISEConnector(BaseConnector):
 
         body = {"ErsAncPolicy": {"name": param["name"], "actions": [param["action_type"]]}}
 
-        endpoint = f"{ERS_POLICIES}"
+        endpoint = f"{consts.ERS_POLICIES}"
 
         ret_val, ret_data = self._call_ers_api(endpoint, action_result, method="post", data=body)
 
@@ -867,7 +885,7 @@ class CiscoISEConnector(BaseConnector):
 
     def _test_connectivity_to_device(self, base_url, verify=True):
         try:
-            rest_endpoint = f"{base_url}{ACTIVE_LIST_REST}"
+            rest_endpoint = f"{base_url}{consts.ACTIVE_LIST_REST}"
             self.save_progress(phantom.APP_PROG_CONNECTING_TO_ELLIPSES, base_url)
             resp = requests.get(
                 rest_endpoint, auth=self._auth, verify=verify, stream=True, timeout=(10, 60)
@@ -890,11 +908,13 @@ class CiscoISEConnector(BaseConnector):
         if not result:
             self.save_progress("Error occurred while connecting to primary device")
             self.save_progress(str(message))
-            self.save_progress(CISCOISE_ERROR_TEST_CONNECTIVITY_FAILED_PRIMARY_DEVICE)
+            self.save_progress(consts.CISCOISE_ERROR_TEST_CONNECTIVITY_FAILED_PRIMARY_DEVICE)
             action_result.set_status(phantom.APP_ERROR)
         else:
-            self.save_progress(CISCOISE_SUCC_TEST_CONNECTIVITY_PASSED_1)
-            action_result.set_status(phantom.APP_SUCCESS, CISCOISE_SUCC_TEST_CONNECTIVITY_PASSED_1)
+            self.save_progress(consts.CISCOISE_SUCC_TEST_CONNECTIVITY_PASSED_1)
+            action_result.set_status(
+                phantom.APP_SUCCESS, consts.CISCOISE_SUCC_TEST_CONNECTIVITY_PASSED_1
+            )
 
         if self._ha_device:
             result, message = self._test_connectivity_to_device(self._ha_device_url, verify)
@@ -902,16 +922,16 @@ class CiscoISEConnector(BaseConnector):
             if not result:
                 self.save_progress("Error occurred while connecting to high availability device")
                 self.save_progress(str(message))
-                self.save_progress(CISCOISE_ERROR_TEST_CONNECTIVITY_FAILED_HA_DEVICE)
+                self.save_progress(consts.CISCOISE_ERROR_TEST_CONNECTIVITY_FAILED_HA_DEVICE)
             else:
-                self.save_progress(CISCOISE_SUCC_TEST_CONNECTIVITY_PASSED_2)
+                self.save_progress(consts.CISCOISE_SUCC_TEST_CONNECTIVITY_PASSED_2)
 
         return action_result.get_status()
 
     def _list_anc_endpoints(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        endpoint = ERS_ENDPOINT_ANC
+        endpoint = consts.ERS_ENDPOINT_ANC
 
         ret_val, ret_data = self._call_ers_api(endpoint, action_result)
 
@@ -925,14 +945,14 @@ class CiscoISEConnector(BaseConnector):
         action_result.add_data(ret_data)
 
         return action_result.set_status(
-            phantom.APP_SUCCESS, CISCOISE_SUCC_LIST_ENDPOINTS.format(total)
+            phantom.APP_SUCCESS, consts.CISCOISE_SUCC_LIST_ENDPOINTS.format(total)
         )
 
     def _get_anc_endpoint(self, param):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         try:
-            endpoint = ERS_ENDPOINT_ANC + "/" + encode_ers_resource_id(param["endpoint_id"])
+            endpoint = consts.ERS_ENDPOINT_ANC + "/" + encode_ers_resource_id(param["endpoint_id"])
         except ValueError as exc:
             return action_result.set_status(phantom.APP_ERROR, str(exc))
 
@@ -943,7 +963,7 @@ class CiscoISEConnector(BaseConnector):
 
         action_result.add_data(ret_data)
 
-        return action_result.set_status(phantom.APP_SUCCESS, CISCOISE_SUCC_GET_ENDPOINT)
+        return action_result.set_status(phantom.APP_SUCCESS, consts.CISCOISE_SUCC_GET_ENDPOINT)
 
     def handle_action(self, param):
         result = None
