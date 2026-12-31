@@ -1,7 +1,7 @@
 # Cisco ISE
 
 Publisher: Splunk <br>
-Connector Version: 4.0.0 <br>
+Connector Version: 4.0.1 <br>
 Product Vendor: Cisco Systems <br>
 Product Name: Cisco ISE <br>
 Minimum Product Version: 7.0.0
