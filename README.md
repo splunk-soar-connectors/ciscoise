@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 4.0.0 <br>
 Product Vendor: Cisco Systems <br>
 Product Name: Cisco ISE <br>
-Minimum Product Version: 6.3.0
+Minimum Product Version: 7.0.0
 
 This app implements investigative and containment actions on a Cisco ISE device
 
