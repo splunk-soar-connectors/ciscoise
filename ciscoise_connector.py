@@ -1,4 +1,4 @@
-# File: ciscoise_connector.py
+# This source file is ciscoise_connector.py.
 #
 # Copyright (c) 2014-2026 Splunk Inc.
 #

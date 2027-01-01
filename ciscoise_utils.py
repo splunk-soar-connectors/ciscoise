@@ -1,4 +1,4 @@
-# File: ciscoise_utils.py
+# This source file is ciscoise_utils.py.
 #
 # Copyright (c) 2026 Splunk Inc.
 #

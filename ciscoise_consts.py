@@ -1,4 +1,4 @@
-# File: ciscoise_consts.py
+# This source file is ciscoise_consts.py.
 #
 # Copyright (c) 2014-2026 Splunk Inc.
 #
